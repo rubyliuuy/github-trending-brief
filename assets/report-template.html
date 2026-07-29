@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GitHub Trending Brief</title>
+  <style>
+    :root {
+      --ink: #071b46;
+      --muted: #58708f;
+      --blue: #0b67f0;
+      --bright: #0b7cff;
+      --sky: #eaf5ff;
+      --line: #d7e5f4;
+      --green: #0a9a48;
+      --orange: #f28c00;
+      --violet: #5a32df;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 1400px;
+      background: #f4f9ff;
+      color: var(--ink);
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC",
+        "Source Han Sans SC", Arial, sans-serif;
+    }
+    #report {
+      position: relative;
+      width: 1400px;
+      min-height: 800px;
+      padding: 24px 28px 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 93% 5%, rgba(42, 135, 255, .18), transparent 18%),
+        linear-gradient(145deg, rgba(219, 239, 255, .8) 0 9%, transparent 9%),
+        linear-gradient(180deg, #fff 0%, #fbfdff 75%, #edf7ff 100%);
+    }
+    .orb { position:absolute; border-radius:50%; filter:blur(1px); opacity:.5; }
+    .orb.one { width:120px; height:120px; right:30px; top:-50px; background:#8cc5ff; }
+    .orb.two { width:70px; height:70px; left:-30px; top:75px; background:#d6efff; }
+    header {
+      height: 126px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      position: relative;
+      z-index: 1;
+      padding: 2px 12px 0;
+    }
+    .brand { display:flex; align-items:center; gap:18px; }
+    .mark {
+      width:76px; height:76px; border-radius:50%; display:grid; place-items:center;
+      background: var(--ink); color:#fff; font-size:41px; font-weight:900;
+      box-shadow: 0 8px 22px rgba(7, 27, 70, .18);
+    }
+    h1 { margin:0; font-size:52px; letter-spacing:-2px; line-height:1.12; }
+    h1 span { color: var(--blue); }
+    .meta { margin-top:8px; color:var(--muted); font-size:18px; font-weight:600; }
+    .decor {
+      width:210px; height:84px; margin-top:0; border:1px solid #b8d9ff;
+      border-radius:16px; background:rgba(255,255,255,.72); position:relative;
+      box-shadow: 0 12px 30px rgba(45, 124, 220, .12);
+    }
+    .decor:before {
+      content:""; position:absolute; inset:14px;
+      background: linear-gradient(135deg, transparent 48%, #1478f2 49% 52%, transparent 53%),
+        linear-gradient(25deg, transparent 53%, #78baff 54% 57%, transparent 58%);
+    }
+    .decor:after {
+      content:"★"; position:absolute; right:-10px; bottom:-14px; width:48px; height:48px;
+      display:grid; place-items:center; color:#fff; background:#187bf2; border-radius:11px;
+      font-size:25px; border:3px solid #fff; transform:rotate(8deg);
+    }
+    .column-head {
+      display:grid; grid-template-columns:116px 365px 1fr 130px 130px 120px;
+      align-items:center; gap:14px; height:34px; padding:0 13px;
+      color:var(--muted); font-size:16px; font-weight:700;
+    }
+    .column-head div:nth-last-child(-n+3) {
+      text-align:center; padding:5px 6px; background:#fff; border:1px solid var(--line);
+      border-radius:9px;
+    }
+    .column-head .growth { color:var(--green); }
+    .column-head .stars { color:var(--orange); }
+    .column-head .forks { color:var(--violet); }
+    .rows { position:relative; z-index:1; display:flex; flex-direction:column; gap:3px; }
+    .row {
+      height:52px; display:grid; grid-template-columns:116px 365px 1fr 130px 130px 120px;
+      align-items:center; gap:14px; padding:0 13px; background:rgba(255,255,255,.9);
+      border:1px solid var(--line); border-radius:10px; box-shadow:0 2px 7px rgba(21,73,135,.035);
+    }
+    .row.top {
+      border:1.5px solid var(--blue);
+      background:linear-gradient(90deg, #f7fbff 0%, #fff 58%, #f7fbff 100%);
+    }
+    .rank {
+      width:99px; height:40px; display:flex; align-items:center; justify-content:center;
+      border:1px solid #d7e1ec; border-radius:8px; color:#435c7a;
+      font-size:25px; font-weight:900;
+    }
+    .top .rank { color:#fff; border:none; background:linear-gradient(135deg,#0a83ff,#1455e8); }
+    .crown { margin-right:5px; color:#ffd84d; font-size:19px; }
+    .name {
+      min-width:0; padding-right:14px; border-right:1px solid #c9d6e6;
+      color:#0b1833; font-size:22px; font-weight:800; white-space:nowrap;
+      overflow:hidden; text-overflow:ellipsis;
+    }
+    .feature {
+      color:#16253f; font-size:17px; white-space:nowrap; overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .metric {
+      height:35px; display:flex; align-items:center; justify-content:center;
+      background:#fff; border-radius:8px; font-size:18px; font-weight:800;
+      white-space:nowrap;
+    }
+    .metric.growth { color:var(--green); border:1px solid #bce5cc; }
+    .metric.stars { color:var(--orange); border:1px solid #ffe0aa; }
+    .metric.forks { color:var(--violet); border:1px solid #dcd2ff; }
+    footer {
+      height:60px; margin:11px -28px 0; display:flex; align-items:center; justify-content:center;
+      background:linear-gradient(90deg,#e7f4ff,#f6fbff,#e7f4ff);
+      border-top:1px solid #dfedfa; color:#49617d; font-size:16px;
+    }
+    .info {
+      width:22px; height:22px; margin-right:8px; display:inline-grid; place-items:center;
+      border:2px solid #49617d; border-radius:50%; font-size:13px; font-weight:900;
+    }
+  </style>
+</head>
+<body>
+  <main id="report">
+    <div class="orb one"></div><div class="orb two"></div>
+    <header>
+      <div>
+        <div class="brand">
+          <div class="mark">⌘</div>
+          <div>
+            <h1 id="title"></h1>
+            <div class="meta" id="meta"></div>
+          </div>
+        </div>
+      </div>
+      <div class="decor" aria-hidden="true"></div>
+    </header>
+    <div class="column-head">
+      <div></div><div></div><div></div>
+      <div class="growth" id="growth-head"></div>
+      <div class="stars">★ 总 Star</div>
+      <div class="forks">⑂ Fork</div>
+    </div>
+    <section class="rows" id="rows"></section>
+    <footer><span class="info">i</span>排名顺序以 GitHub Trending 页面为准；Star 增长为社区热度参考。</footer>
+  </main>
+  <script>
+    const data = __REPORT_DATA__;
+    const labels = {
+      daily: { name: "日榜", source: "GitHub Trending Daily", growth: "↗ 今日增长" },
+      weekly: { name: "周榜", source: "GitHub Trending Weekly", growth: "↗ 本周增长" },
+      monthly: { name: "月榜", source: "GitHub Trending Monthly", growth: "↗ 本月增长" }
+    };
+    const compact = value => {
+      if (value < 1000) return value.toLocaleString("en-US");
+      if (value < 1000000) return (value / 1000).toFixed(1).replace(/\.0$/, "") + "k";
+      return (value / 1000000).toFixed(1).replace(/\.0$/, "") + "m";
+    };
+    const full = value => value.toLocaleString("en-US");
+    const label = labels[data.period];
+    document.getElementById("title").innerHTML =
+      `GitHub ${label.name}简报 <span>Top 10</span>`;
+    document.getElementById("meta").textContent =
+      `${data.date}  ·  ${label.source}  ·  Asia/Shanghai`;
+    document.getElementById("growth-head").textContent = label.growth;
+    const rows = document.getElementById("rows");
+    data.repositories.forEach(repo => {
+      const row = document.createElement("article");
+      row.className = `row ${repo.rank <= 3 ? "top" : ""}`;
+      const rank = document.createElement("div");
+      rank.className = "rank";
+      rank.innerHTML = `${repo.rank <= 3 ? '<span class="crown">♛</span>' : ""}#${repo.rank}`;
+      const name = document.createElement("div");
+      name.className = "name"; name.textContent = repo.full_name;
+      const feature = document.createElement("div");
+      feature.className = "feature"; feature.textContent = repo.feature_cn;
+      const growth = document.createElement("div");
+      growth.className = "metric growth"; growth.textContent = `+${full(repo.period_stars)}`;
+      const stars = document.createElement("div");
+      stars.className = "metric stars"; stars.textContent = `${compact(repo.total_stars)} ★`;
+      const forks = document.createElement("div");
+      forks.className = "metric forks"; forks.textContent = `${compact(repo.forks)} Fork`;
+      row.append(rank, name, feature, growth, stars, forks);
+      rows.appendChild(row);
+    });
+    window.__REPORT_READY__ = true;
+  </script>
+</body>
+</html>
