@@ -17,16 +17,19 @@ PERIODS = {
         "zh": "日榜",
         "source": "GitHub Trending Daily",
         "growth": "今日增长",
+        "card_template": "blue",
     },
     "weekly": {
         "zh": "周榜",
         "source": "GitHub Trending Weekly",
         "growth": "本周增长",
+        "card_template": "purple",
     },
     "monthly": {
         "zh": "月榜",
         "source": "GitHub Trending Monthly",
         "growth": "本月增长",
+        "card_template": "orange",
     },
 }
 
@@ -86,7 +89,37 @@ def feature_error(value: Any) -> str | None:
     return None
 
 
-def validate_report(data: dict[str, Any], require_features: bool = True) -> None:
+def insight_error(data: dict[str, Any]) -> str | None:
+    if data.get("period") not in ("weekly", "monthly"):
+        return "趋势洞察仅适用于 weekly 或 monthly"
+    value = data.get("trend_insight_cn")
+    if not isinstance(value, str) or not value.strip():
+        return "缺少 trend_insight_cn"
+    text = value.strip()
+    length = visible_length(text)
+    if length < 280 or length > 320:
+        return f"trend_insight_cn 可见字符数为 {length}，应为 280～320"
+    if "话术：" not in text:
+        return "trend_insight_cn 必须包含“话术：”"
+    lowered = text.casefold()
+    mentions = 0
+    for repo in data.get("repositories", []):
+        names = (repo.get("full_name"), repo.get("repository"))
+        if any(
+            isinstance(name, str) and name.casefold() in lowered
+            for name in names
+        ):
+            mentions += 1
+    if mentions < 2:
+        return "trend_insight_cn 必须引用至少两个上榜项目"
+    return None
+
+
+def validate_report(
+    data: dict[str, Any],
+    require_features: bool = True,
+    require_insight: bool = False,
+) -> None:
     period = data.get("period")
     if period not in PERIODS:
         raise ValueError("period 必须为 daily、weekly 或 monthly")
@@ -110,6 +143,10 @@ def validate_report(data: dict[str, Any], require_features: bool = True) -> None
             issue = feature_error(repo.get("feature_cn"))
             if issue:
                 errors.append(f"第 {index} 条：{issue}")
+    if require_insight:
+        issue = insight_error(data)
+        if issue:
+            errors.append(issue)
     if errors:
         raise ValueError("；".join(errors))
 

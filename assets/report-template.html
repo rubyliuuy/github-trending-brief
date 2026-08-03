@@ -8,19 +8,77 @@
     :root {
       --ink: #071b46;
       --muted: #58708f;
-      --blue: #0b67f0;
-      --bright: #0b7cff;
-      --sky: #eaf5ff;
+      --accent: #0b67f0;
+      --accent-bright: #0a83ff;
+      --accent-deep: #1455e8;
+      --page-bg: #f4f9ff;
       --line: #d7e5f4;
+      --glow: rgba(42, 135, 255, .18);
+      --corner-wash: rgba(219, 239, 255, .8);
+      --report-bottom: #edf7ff;
+      --orb-one: #8cc5ff;
+      --orb-two: #d6efff;
+      --decor-line: #b8d9ff;
+      --decor-slash: #1478f2;
+      --decor-slash-soft: #78baff;
+      --accent-shadow: rgba(45, 124, 220, .12);
+      --top-row: #f7fbff;
+      --footer-edge: #e7f4ff;
+      --footer-center: #f6fbff;
+      --footer-line: #dfedfa;
       --green: #0a9a48;
       --orange: #f28c00;
       --violet: #5a32df;
+    }
+    :root[data-period="weekly"] {
+      --ink: #2e124f;
+      --muted: #725d89;
+      --accent: #7c3aed;
+      --accent-bright: #9b4dff;
+      --accent-deep: #6425c7;
+      --page-bg: #faf7ff;
+      --line: #e4d8f2;
+      --glow: rgba(147, 51, 234, .18);
+      --corner-wash: rgba(239, 224, 255, .78);
+      --report-bottom: #f4ecff;
+      --orb-one: #c9a5ff;
+      --orb-two: #eadcff;
+      --decor-line: #d6b9fb;
+      --decor-slash: #8438e8;
+      --decor-slash-soft: #c084fc;
+      --accent-shadow: rgba(124, 58, 237, .13);
+      --top-row: #fcf8ff;
+      --footer-edge: #f0e5ff;
+      --footer-center: #fbf8ff;
+      --footer-line: #eadcf8;
+    }
+    :root[data-period="monthly"] {
+      --ink: #4a2505;
+      --muted: #826341;
+      --accent: #dd6707;
+      --accent-bright: #f59e0b;
+      --accent-deep: #c2410c;
+      --page-bg: #fffaf2;
+      --line: #f0dfc8;
+      --glow: rgba(245, 158, 11, .2);
+      --corner-wash: rgba(255, 235, 194, .8);
+      --report-bottom: #fff1d8;
+      --orb-one: #ffc96b;
+      --orb-two: #ffebbd;
+      --decor-line: #f2ca8e;
+      --decor-slash: #e9780b;
+      --decor-slash-soft: #f7b84b;
+      --accent-shadow: rgba(217, 119, 6, .14);
+      --top-row: #fffaf2;
+      --footer-edge: #ffedcf;
+      --footer-center: #fffbf5;
+      --footer-line: #f3e0c2;
     }
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
       width: 1400px;
-      background: #f4f9ff;
+      background: var(--page-bg);
       color: var(--ink);
       font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC",
         "Source Han Sans SC", Arial, sans-serif;
@@ -32,13 +90,13 @@
       padding: 24px 28px 0;
       overflow: hidden;
       background:
-        radial-gradient(circle at 93% 5%, rgba(42, 135, 255, .18), transparent 18%),
-        linear-gradient(145deg, rgba(219, 239, 255, .8) 0 9%, transparent 9%),
-        linear-gradient(180deg, #fff 0%, #fbfdff 75%, #edf7ff 100%);
+        radial-gradient(circle at 93% 5%, var(--glow), transparent 18%),
+        linear-gradient(145deg, var(--corner-wash) 0 9%, transparent 9%),
+        linear-gradient(180deg, #fff 0%, #fbfdff 75%, var(--report-bottom) 100%);
     }
     .orb { position:absolute; border-radius:50%; filter:blur(1px); opacity:.5; }
-    .orb.one { width:120px; height:120px; right:30px; top:-50px; background:#8cc5ff; }
-    .orb.two { width:70px; height:70px; left:-30px; top:75px; background:#d6efff; }
+    .orb.one { width:120px; height:120px; right:30px; top:-50px; background:var(--orb-one); }
+    .orb.two { width:70px; height:70px; left:-30px; top:75px; background:var(--orb-two); }
     header {
       height: 126px;
       display: flex;
@@ -55,21 +113,21 @@
       box-shadow: 0 8px 22px rgba(7, 27, 70, .18);
     }
     h1 { margin:0; font-size:52px; letter-spacing:-2px; line-height:1.12; }
-    h1 span { color: var(--blue); }
+    h1 span { color: var(--accent); }
     .meta { margin-top:8px; color:var(--muted); font-size:18px; font-weight:600; }
     .decor {
-      width:210px; height:84px; margin-top:0; border:1px solid #b8d9ff;
+      width:210px; height:84px; margin-top:0; border:1px solid var(--decor-line);
       border-radius:16px; background:rgba(255,255,255,.72); position:relative;
-      box-shadow: 0 12px 30px rgba(45, 124, 220, .12);
+      box-shadow: 0 12px 30px var(--accent-shadow);
     }
     .decor:before {
       content:""; position:absolute; inset:14px;
-      background: linear-gradient(135deg, transparent 48%, #1478f2 49% 52%, transparent 53%),
-        linear-gradient(25deg, transparent 53%, #78baff 54% 57%, transparent 58%);
+      background: linear-gradient(135deg, transparent 48%, var(--decor-slash) 49% 52%, transparent 53%),
+        linear-gradient(25deg, transparent 53%, var(--decor-slash-soft) 54% 57%, transparent 58%);
     }
     .decor:after {
       content:"★"; position:absolute; right:-10px; bottom:-14px; width:48px; height:48px;
-      display:grid; place-items:center; color:#fff; background:#187bf2; border-radius:11px;
+      display:grid; place-items:center; color:#fff; background:var(--accent); border-radius:11px;
       font-size:25px; border:3px solid #fff; transform:rotate(8deg);
     }
     .column-head {
@@ -91,20 +149,20 @@
       border:1px solid var(--line); border-radius:10px; box-shadow:0 2px 7px rgba(21,73,135,.035);
     }
     .row.top {
-      border:1.5px solid var(--blue);
-      background:linear-gradient(90deg, #f7fbff 0%, #fff 58%, #f7fbff 100%);
+      border:1.5px solid var(--accent);
+      background:linear-gradient(90deg, var(--top-row) 0%, #fff 58%, var(--top-row) 100%);
     }
     .rank {
       width:99px; height:40px; display:flex; align-items:center; justify-content:center;
       border:1px solid #d7e1ec; border-radius:8px; color:#435c7a;
       font-size:25px; font-weight:900;
     }
-    .top .rank { color:#fff; border:none; background:linear-gradient(135deg,#0a83ff,#1455e8); }
+    .top .rank { color:#fff; border:none; background:linear-gradient(135deg,var(--accent-bright),var(--accent-deep)); }
     .crown { margin-right:5px; color:#ffd84d; font-size:19px; }
     .name {
       min-width:0; padding-right:14px; border-right:1px solid #c9d6e6;
-      color:#0b1833; font-size:22px; font-weight:800; white-space:nowrap;
-      overflow:hidden; text-overflow:ellipsis;
+      color:#0b1833; font-size:19px; font-weight:800; white-space:nowrap;
+      overflow:hidden; text-overflow:clip;
     }
     .feature {
       color:#16253f; font-size:17px; white-space:nowrap; overflow:hidden;
@@ -120,8 +178,8 @@
     .metric.forks { color:var(--violet); border:1px solid #dcd2ff; }
     footer {
       height:60px; margin:11px -28px 0; display:flex; align-items:center; justify-content:center;
-      background:linear-gradient(90deg,#e7f4ff,#f6fbff,#e7f4ff);
-      border-top:1px solid #dfedfa; color:#49617d; font-size:16px;
+      background:linear-gradient(90deg,var(--footer-edge),var(--footer-center),var(--footer-edge));
+      border-top:1px solid var(--footer-line); color:var(--muted); font-size:16px;
     }
     .info {
       width:22px; height:22px; margin-right:8px; display:inline-grid; place-items:center;
@@ -155,6 +213,7 @@
   </main>
   <script>
     const data = __REPORT_DATA__;
+    document.documentElement.dataset.period = data.period;
     const labels = {
       daily: { name: "日榜", source: "GitHub Trending Daily", growth: "↗ 今日增长" },
       weekly: { name: "周榜", source: "GitHub Trending Weekly", growth: "↗ 本周增长" },
@@ -166,6 +225,14 @@
       return (value / 1000000).toFixed(1).replace(/\.0$/, "") + "m";
     };
     const full = value => value.toLocaleString("en-US");
+    const fitProjectName = element => {
+      const minimumFontSize = 12;
+      let fontSize = parseFloat(getComputedStyle(element).fontSize);
+      while (element.scrollWidth > element.clientWidth && fontSize > minimumFontSize) {
+        fontSize = Math.max(minimumFontSize, fontSize - 0.5);
+        element.style.fontSize = `${fontSize}px`;
+      }
+    };
     const label = labels[data.period];
     document.getElementById("title").innerHTML =
       `GitHub ${label.name}简报 <span>Top 10</span>`;
@@ -191,6 +258,7 @@
       forks.className = "metric forks"; forks.textContent = `${compact(repo.forks)} Fork`;
       row.append(rank, name, feature, growth, stars, forks);
       rows.appendChild(row);
+      fitProjectName(name);
     });
     window.__REPORT_READY__ = true;
   </script>

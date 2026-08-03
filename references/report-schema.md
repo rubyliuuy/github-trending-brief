@@ -16,6 +16,7 @@ JSON 是 Markdown、HTML、PNG 和飞书消息的唯一数据源。
 | `source_url` | string | 实际抓取 URL |
 | `ranking_rule` | string | 固定说明页面顺序 |
 | `repositories` | array | 恰好 10 条，顺序不可改变 |
+| `trend_insight_cn` | string | 周榜/月榜必需，280～320 个可见字符的技术趋势洞察；日榜不使用 |
 
 ## repositories 字段
 
@@ -36,3 +37,5 @@ JSON 是 Markdown、HTML、PNG 和飞书消息的唯一数据源。
 | `url` | string | GitHub 仓库地址 |
 
 Daily 输出名为 `github-trending-YYYY-MM-DD.*`。Weekly 与 monthly 分别增加 `-weekly`、`-monthly`，从而为多周期并存预留空间。
+
+周榜与月榜额外生成 `github-trending-weekly-YYYY-MM-DD.insight.md` 或 `github-trending-monthly-YYYY-MM-DD.insight.md`。洞察必须引用至少两个上榜项目并包含“话术：”。

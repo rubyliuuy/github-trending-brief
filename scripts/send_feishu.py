@@ -68,7 +68,7 @@ def card_payload(data: dict) -> dict:
         "card": {
             "config": {"wide_screen_mode": True},
             "header": {
-                "template": "blue",
+                "template": config["card_template"],
                 "title": {
                     "tag": "plain_text",
                     "content": f'GitHub {config["zh"]}简报 Top 10',
@@ -90,6 +90,19 @@ def card_payload(data: dict) -> dict:
                     ],
                 },
             ],
+        },
+    }
+
+
+def insight_payload(data: dict) -> dict:
+    config = PERIODS[data["period"]]
+    return {
+        "msg_type": "text",
+        "content": {
+            "text": f'GitHub {config["zh"]}趋势洞察\n'
+            f'日期：{data["date"]}\n'
+            f'数据来源：{config["source"]}\n\n'
+            f'{data["trend_insight_cn"].strip()}',
         },
     }
 
@@ -126,32 +139,31 @@ def upload_image(image_path: Path, token: str, timeout: float) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("json_path", type=Path)
+    parser.add_argument("json_path", type=Path, nargs="?")
     parser.add_argument("--markdown", type=Path)
-    parser.add_argument("--image", type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--image", type=Path)
+    mode.add_argument("--insight", action="store_true")
     parser.add_argument("--timeout", type=float, default=20.0)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     try:
-        data = load_json(args.json_path)
-        validate_report(data, require_features=True)
-        payload = card_payload(data)
-        if args.dry_run:
-            print(json.dumps(payload, ensure_ascii=False, indent=2))
-            return 0
-        webhook = os.environ.get("FEISHU_WEBHOOK_URL", "").strip()
-        if not webhook:
-            raise FeishuError("缺少环境变量 FEISHU_WEBHOOK_URL")
-        post_webhook(webhook, payload, args.timeout)
-        image_sent = False
+        # Image-only delivery is deliberately separate from the report card path.
+        # This prevents a single --image invocation from posting two messages.
         if args.image:
+            if args.dry_run:
+                print(f"image-only: {args.image.resolve()}")
+                return 0
             if not args.image.is_file():
                 raise FeishuError(f"图片不存在：{args.image}")
+            webhook = os.environ.get("FEISHU_WEBHOOK_URL", "").strip()
+            if not webhook:
+                raise FeishuError("缺少环境变量 FEISHU_WEBHOOK_URL")
             app_id = os.environ.get("FEISHU_APP_ID", "").strip()
             app_secret = os.environ.get("FEISHU_APP_SECRET", "").strip()
             if not app_id or not app_secret:
                 raise FeishuError(
-                    "卡片已发送，但图片未发送：缺少 FEISHU_APP_ID 或 FEISHU_APP_SECRET"
+                    "缺少 FEISHU_APP_ID 或 FEISHU_APP_SECRET，图片未发送"
                 )
             token = tenant_token(app_id, app_secret, args.timeout)
             image_key = upload_image(args.image, token, args.timeout)
@@ -160,11 +172,29 @@ def main() -> int:
                 {"msg_type": "image", "content": {"image_key": image_key}},
                 args.timeout,
             )
-            image_sent = True
+            print("飞书图片发送成功")
+            return 0
+
+        if args.json_path is None:
+            raise FeishuError("缺少 JSON 路径；卡片或洞察模式必须提供报告 JSON")
+        data = load_json(args.json_path)
+        validate_report(
+            data,
+            require_features=True,
+            require_insight=args.insight,
+        )
+        payload = insight_payload(data) if args.insight else card_payload(data)
+        if args.dry_run:
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+            return 0
+        webhook = os.environ.get("FEISHU_WEBHOOK_URL", "").strip()
+        if not webhook:
+            raise FeishuError("缺少环境变量 FEISHU_WEBHOOK_URL")
+        post_webhook(webhook, payload, args.timeout)
     except (FeishuError, requests.RequestException, OSError, ValueError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
-    print("飞书卡片发送成功" + ("，图片发送成功" if image_sent else ""))
+    print("飞书文字洞察发送成功" if args.insight else "飞书卡片发送成功")
     return 0
 
 
